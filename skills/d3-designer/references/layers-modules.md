@@ -29,11 +29,13 @@ for layer in resourceManager.allResources(Layer):
 ## Modifying Layer Properties
 **Important**: Layer properties (brightness, video, position, etc.) are accessed via FieldSequence, not directly. Use `layer.findSequence(name)` to get a FieldSequence, then modify the underlying sequence.
 
+**A layer's module**, for a module method or runtime state, comes from `guisystem.currentTransportManager.player.playHead.getModuleForLayer(layer)`. It works only for a layer on the track that transport plays; another track raises `RuntimeError`. Set a module's values on the layer's sequences, as above.
+
 **Preferred**: use the `set_layer_values` helper to set multiple values in one call:
 ```python
 set_layer_values(layer, 0.0, speed=80.0, beamSize=180.0, mapping=dp, xCol=0.5)
 ```
-It auto-detects float vs Resource values. The `findSequence` examples below document available sequence names per module — use them as a reference for `set_layer_values` kwargs.
+It auto-detects float vs Resource values. The `findSequence` examples below document available sequence names per module — use them as a reference for `set_layer_values` kwargs. Examples in other references call `findSequence(name).sequence.setFloat` / `setResource` directly so that they run without the helper registered; `set_layer_values` does the same.
 
 **Sequence names vary per module — when in doubt, introspect.** Names use both dotted (`tint.r`, `pos.x`) and flat (`xPosition`, `yPosition`, `xCol`) forms with no consistent rule. Setting an unknown name throws `'NoneType' object has no attribute 'sequence'` from `findSequence`. Before writing layer code for an unfamiliar module type, dump the actual sequences:
 
@@ -261,15 +263,18 @@ These two modules are the most common checks for a rig. The sequence names below
 
 ## Compositing & Arrows
 ```python
-# Arrow = feeds one layer's output as the source for another
-track.makeArrow(video_layer, blur_layer)
+# Arrow = feeds one layer's output as the source for another.
+# makeArrow takes the layers' modules: the layers must be on the track the transport plays.
+tm = guisystem.currentTransportManager
+track, ph = tm.track, tm.player.playHead
+track.makeArrow(ph.getModuleForLayer(video_layer), ph.getModuleForLayer(blur_layer))
 
-# ComposeModule merges up to 4 sources
+# ComposeModule draws four strips; with fewer than four arrows the arrows repeat.
 compose_layer = track.addNewLayer(ComposeModule, 0.0, 120.0, "Composer")
-fseq = compose_layer.findSequence("content source 1.texture")
-fseq.sequence.setResource(compose_layer.tStart, video_layer_a)
-fseq = compose_layer.findSequence("source 1")
-fseq.sequence.setFloat(0.0, 0.7)        # 70% proportion
+for src in (video_layer_a, video_layer_b):
+    track.makeArrow(ph.getModuleForLayer(src), ph.getModuleForLayer(compose_layer))
+for name, weight in (("source 1", 0.7), ("source 2", 0.3), ("source 3", 0.0), ("source 4", 0.0)):
+    compose_layer.findSequence(name).sequence.setFloat(0.0, weight)   # a 70% / 30% split
 
 # GroupLayer — logical container (not a rendering node)
 for l in track.layers:

@@ -3,11 +3,13 @@
 ## Overview
 
 d3Manager is a standalone launcher/UI application for creating, opening, and managing Designer
-projects, networked machines, checkpoints, snapshots, and diagnostics. Most d3Manager operations
-(create project, open project, join session, create checkpoint/snapshot) are **UI-driven** -- there
-is no Python API to drive the launcher itself. The Python plugin runs *inside* an already-running
-Designer session, so the relevant Python surface is: querying session/machine state, reading
-project paths, and understanding the running environment.
+projects, networked machines, checkpoints, snapshots, and diagnostics. To create, open or close a
+project without the UI, use the MCP tools `service_project_create_local`,
+`service_project_start_local` and `service_project_quit_local` (see "Project Lifecycle" in
+`SKILL.md`). Other d3Manager operations (join session, create checkpoint/snapshot) are
+**UI-driven** -- there is no Python API to drive the launcher itself. The Python plugin runs
+*inside* an already-running Designer session, so the relevant Python surface is: querying
+session/machine state, reading project paths, and understanding the running environment.
 
 ## Key Classes
 

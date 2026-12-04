@@ -40,6 +40,22 @@ Every path in this skill is relative to the skill root. `references/timeline.md`
 
 **The shell scripts are optional.** The `scripts/*.ps1` and `scripts/d3-ref.py` helpers need a local copy of the skill folder and a shell on the same machine. If the host gives you only MCP, ignore them and use the MCP-only steps in each section. Do not try to run a script from a `skill://` URI.
 
+## Reading Console Files
+
+Designer serves console logs as plain text over HTTP under `/consoles/`. Read these URLs with the host's HTTP fetch tool or client when diagnosing Designer or d3service issues:
+
+| Log | Local URL |
+|---|---|
+| Designer console | `http://localhost/consoles/console.txt` |
+| d3service console | `http://localhost/consoles/console_d3service.txt` |
+| Other console files | Browse `http://localhost/consoles/` and use the filenames listed there. |
+
+`localhost` means the machine making the HTTP request. If Designer runs on another machine, replace it with that machine's hostname or IP address, using the appropriate HTTP host and port for the installation. Use the Designer web server origin, not the MCP API path, for `/consoles/` URLs.
+
+Prefer this read-only HTTP route to reading logs through `python_execute` or guessing filesystem paths. These are HTTP files, separate from the skill's `skill://` MCP resources. If the host only exposes MCP tools and has no HTTP fetch capability, report that limitation rather than assuming `resources/read` can fetch the URLs.
+
+For large logs, inspect the recent tail and relevant errors or timestamps, and return only the excerpts needed for the task. A missing file or failed HTTP request does not mean the console contains no errors; check the host, server availability and directory listing.
+
 ## Core Workflow
 
 1. Translate the user's words into a d3 task domain (project, transport, notes, media, RenderStream, calibration, stage, layers, devices, network, feed, audio, and so on).
@@ -128,7 +144,7 @@ python scripts/d3-ref.py --list
 python scripts/d3-ref.py --help
 ```
 
-`d3-ref.py` prints the domain markdown files **and** runs `d3-pyi-lookup.py` in one call. The lookup tool reads a `d3.pyi` type stub. By default it downloads the public stub from `https://developer.disguise.one/assets/d3.pyi` and keeps it in the `d3-designer-skill` folder of the local application data folder (it refreshes the file when it is older than one day). **The public stub can be older than your build.** If you have a stub from your own build, use `--stub PATH` or the `D3_PYI_PATH` environment variable. To refresh the cache at once, run `python scripts/fetch_d3_pyi.py`.
+`d3-ref.py` prints the domain markdown files **and** runs `d3-pyi-lookup.py` in one call. The lookup tool reads a `d3.pyi` type stub. The Designer installer puts the stub in this skill folder (`d3.pyi`), so it matches the installed Designer. If this copy of the skill has no `d3.pyi` (for example when you read the skill over MCP on another machine), run `python scripts/fetch_d3_pyi.py`. It reads the stub from the running d3service and saves it as `d3.pyi` in this skill folder. Use `--url` for the address of d3service.
 
 Without a local copy or a shell, do the same with MCP only: read the reference with `resources/read`, and introspect the live API with `python_execute` and `dir()`. Use a **name whitelist** (see Python Rules). A blanket `getattr` over `dir()` raises an error.
 
@@ -181,6 +197,8 @@ resourceManager.search("objects/ledscreen")            # prefix match
 resource.duplicate(resource.path.replaceFilename("copy_name"))
 ```
 
+`load` on a path with no file does not raise: it returns a placeholder that is saved with the project (`ResourceManager.load` in `d3.pyi`). Check `resourceManager.exists(path)` first, or use `loadOrCreate`.
+
 To delete a resource, first remove the stage's references to it, then use `moveToTrash()` and `emptyTrash([...])`. Do not use `resourceManager.remove(path)`. The full steps are in `references/resources.md`.
 
 ## Visual Verification (mandatory for any stage or spatial change)
@@ -189,15 +207,25 @@ After a change to stage layout, projection mapping, or display geometry, capture
 
 ## Project Lifecycle
 
-Prefer the MCP tools: `service_project_start_local`, `service_project_quit_local`, `service_project_restart_local`, `service_project_force_quit_local`.
+Prefer the MCP tools: `service_project_create_local`, `service_project_start_local`, `service_project_quit_local`, `service_project_restart_local`, `service_project_force_quit_local`.
 
-The MCP has no tool to make a new blank project. A local copy of the skill folder has a script for it. It unpacks the `blank.zip` that is in the install (in the `build\msvc` folder), renames the `.d3` file, and then starts d3:
+To make a new blank project:
 
-```bash
-pwsh -File scripts/d3-designer.ps1 -Action create-blank -Target release -ProjectName "my project"
-```
+1. Call `service_project_create_local` with `projectName`. The tool makes the project in the projects folder that is set in d3Manager. It does not start d3.
+2. Read the `status` field of the response. If it has an error, the project was not made and there is no `result.path`. Tell the user the error text. Do not do step 3.
+3. Call `service_project_start_local` with `projectPath` set to the `result.path` value. This value has the form `<project name>/<project name>.d3`.
 
-`-Target` is the name of a d3 installation. `release` is the install in Program Files. To use another install, set the `D3_INSTALL_ROOT` environment variable (the target is then `env`), or make a `d3-config.json` next to the scripts (see `scripts/config.example.json`). Add `-DryRun` to see what the script would do before it stops or starts anything. The `start` and `create-blank` actions stop a running d3 first, so state this to the user before you run them.
+The project name is the name of the folder and of the project file. Thus it cannot contain a character that Windows does not permit in a path, or a dot. It cannot end with a space, and it cannot be a device name that Windows reserves (for example `CON` or `NUL`). If a project with that name exists, the create call fails and does not change the existing project. Then ask the user for a different name.
+
+`service_project_start_local` fails if d3 is open (the error is "d3 is already running!"). If d3 is open before step 3:
+
+- Ask the user in chat if you can close the open project, and stop until they reply. Unsaved changes in the open project can be lost. Do not close it before the user says yes. If the user says no, do not close it and do not do step 3.
+- When the user says yes, call `service_project_quit_local`. This call only sends the quit command. It returns before d3 has closed.
+- Wait for d3 to close, then do step 3. If step 3 gives the error "d3 is already running!", d3 has not closed yet: wait a few seconds and do step 3 again. If d3 is still open after about one minute, tell the user. Do not use `service_project_force_quit_local` unless the user tells you to.
+
+`service_project_start_local` always starts the d3 installation that d3service belongs to.
+
+A local copy of the skill folder also has `scripts/d3-designer.ps1`, which starts and stops a d3 installation directly (`-Action start`, `stop` or `status`). To open the new project in a different installation, do steps 1 and 2, then run `-Action start` with that `-Target` and `-ProjectPath` set to the full path of the project file. `service_system_list_projects` gives the full path of each project. `-Target` is the name of a d3 installation. `release` is the install in Program Files. To use another install, set the `D3_INSTALL_ROOT` environment variable (the target is then `env`), or make a `d3-config.json` next to the scripts (see `scripts/config.example.json`). Add `-DryRun` to see what the script would do before it stops or starts anything. The `start` action stops a running d3 first, and unsaved changes can be lost. If d3 is open, ask the user in chat and wait for a yes before you run it.
 
 ## Domain Routing Table (Python references)
 

@@ -27,6 +27,9 @@ freq     = m.incomingHouseSyncSignal()      # float (Hz) -- 0 if no signal
 # Check if all required outputs are genlocked
 all_locked = m.allRequiredOutputsGenlocked()  # bool
 
+# Check whether Display Management reads and reports genlock for this machine
+reporting = m.isGenlockStatusReportingEnabled  # bool property, not a method
+
 # Assert/clear house sync
 m.assertHouseSync()
 m.clearHouseSync()
@@ -96,6 +99,7 @@ for m in resourceManager.allResources(Machine):
 - `getSlotToSyncPTP()` returns `optional<int>` — use `.has_value()` to check, `.value()` to extract the slot number.
 - `applyPortConfigs(False)` returns immediately; use `True` if subsequent code depends on the new config.
 - `assertHouseSync()` / `clearHouseSync()` control output lock state, not sync source or frame rate config.
+- `isGenlockStatusReportingEnabled` being `True` means genlock can be read, not that it can be changed. On a machine whose `machineType` is `MachineType.Designer` (which includes X Series licenses on non-disguise hardware), `assertHouseSync()` does nothing, and on one whose Display Management is read-only, d3service refuses `clearHouseSync()` and only logs to its console.
 
 ## Reference
 - [Genlock Configuration](https://help.disguise.one/designer/configuration/genlock-configuration)

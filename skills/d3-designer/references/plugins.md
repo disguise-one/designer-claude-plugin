@@ -182,7 +182,7 @@ body { background-color: rgba(0, 0, 0, 0); }
 ## CEF Constraints
 
 - HTTP only (not HTTPS) for local plugins -- blocks WebUSB, WebBluetooth, service workers, some clipboard APIs
-- WebGL is **disabled by default** -- enable per-project via Advanced Project Settings > `enableWebGL`
+- WebGL runs only while the web view uses GPU-accelerated rendering. This is the default. There is no `enableWebGL` option now (removed, #7084). If the GPU browser cannot start, d3 starts it again with CPU rendering, and WebGL is off. The hidden debug option `disableAcceleratedWebRendering` also forces CPU rendering.
 - Vue.js, React and other JS frameworks are supported
 
 ## Gotchas
@@ -193,7 +193,7 @@ body { background-color: rgba(0, 0, 0, 0); }
 - Local plugins take precedence over common plugins when names conflict
 - `from package import *` is explicitly blocked by the execution environment
 - Do **not** poll `/execute` -- it is not designed for frame-rate queries; use WebSockets or SSE instead
-- WebGL must be enabled per-project, not per-plugin
+- WebGL is not set per plugin or per project. It depends on the GPU or CPU rendering mode of the web view
 
 ## Userguide
 
