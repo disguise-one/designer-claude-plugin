@@ -10,13 +10,10 @@ Usage:
     python d3-ref.py --classes Track --doc Track.addNewLayer
     python d3-ref.py --classes Track --inherited
     python d3-ref.py --list
-    python d3-ref.py --stub PATH --classes Track
     python d3-ref.py --help
 
 References are short names (without path or .md extension).
---stub PATH (or the D3_PYI_PATH environment variable) selects a d3.pyi file
-that matches your build. Without it, d3-pyi-lookup.py uses the public stub,
-which can be older than your build. See d3-pyi-lookup.py for the cache folder.
+The class lookup reads the d3.pyi in the skill folder. See d3-pyi-lookup.py.
 """
 
 import io
@@ -51,16 +48,13 @@ def read_reference(name):
         return (os.path.basename(path), f.read())
 
 
-def run_pyi_lookup(class_names, search_keyword=None, inherited=False, doc_spec=None, stub=None):
+def run_pyi_lookup(class_names, search_keyword=None, inherited=False, doc_spec=None):
     """Run d3-pyi-lookup.py and return its output."""
     cmd = [sys.executable, PYI_LOOKUP]
-    if stub:
-        cmd.extend(["--stub", stub])
 
     if doc_spec:
         cmd.extend(["--doc", doc_spec])
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-        return result.stdout
+        return run_checked(cmd)
 
     if class_names:
         if not inherited:
@@ -70,7 +64,15 @@ def run_pyi_lookup(class_names, search_keyword=None, inherited=False, doc_spec=N
         cmd.extend(["--search", search_keyword])
     if not class_names and not search_keyword:
         return ""
+    return run_checked(cmd)
+
+
+def run_checked(cmd):
+    """Run a lookup command. When it fails, print its error and stop with its exit code."""
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    if result.returncode != 0:
+        sys.stderr.write(result.stderr)
+        sys.exit(result.returncode)
     return result.stdout
 
 
@@ -102,16 +104,12 @@ def main():
     search_keyword = None
     inherited = False
     doc_spec = None
-    stub = None
 
     i = 0
     while i < len(args):
         if args[i] in ("-h", "--help"):
             print(__doc__)
             sys.exit(0)
-        elif args[i] == "--stub" and i + 1 < len(args):
-            stub = args[i + 1]
-            i += 2
         elif args[i] == "--classes" and i + 1 < len(args):
             explicit_classes.extend(args[i + 1].split(","))
             i += 2
@@ -124,7 +122,7 @@ def main():
         elif args[i] == "--inherited":
             inherited = True
             i += 1
-        elif args[i] in ("--classes", "--search", "--doc", "--stub"):
+        elif args[i] in ("--classes", "--search", "--doc"):
             print(f"Error: {args[i]} requires a value.", file=sys.stderr)
             sys.exit(1)
         elif not args[i].startswith("--"):
@@ -160,7 +158,7 @@ def main():
             print(f"  Doc: {doc_spec}")
         print(f"{'=' * 60}\n")
 
-        output = run_pyi_lookup(explicit_classes, search_keyword, inherited, doc_spec, stub)
+        output = run_pyi_lookup(explicit_classes, search_keyword, inherited, doc_spec)
         if output:
             print(output)
 

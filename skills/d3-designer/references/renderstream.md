@@ -6,26 +6,26 @@
 
 ## Access
 ```python
-# RenderStreamModule lives on a layer — access via the layer's module property
-layer = resourceManager.allResources(Layer)[0]
-rs = layer.module  # RenderStreamModule (or None/different type if not an RS layer)
+# Find the RenderStream layers in the project
+rs_layers = [l for l in resourceManager.allResources(Layer) if l.moduleType == RenderStreamModule]
 
-# Find all RenderStream modules in the project
-rs_modules = [l.module for l in resourceManager.allResources(Layer)
-              if isinstance(l.module, RenderStreamModule)]
+# The module of a layer on the playing track (see layers-modules.md)
+tm = guisystem.currentTransportManager
+layer = tm.track.findLayerByName("my rs layer")
+rs = tm.player.playHead.getModuleForLayer(layer)   # RenderStreamModule
 ```
 
 ## Playback Mode & Scene
 ```python
+# These are the layer's sequences; set them on any RenderStream layer, playing or not
 # mode: 0=Locked, 1=Free-run, 2=Normal, 3=Paused
-rs.mode = 2          # Normal (engine follows Designer transport)
-rs.mode = 1          # Free-run (engine runs independently)
+layer.findSequence("mode").sequence.setFloat(layer.tStart, 2)    # Normal (engine follows Designer transport)
 
 # Scene selection (maps to UE levels/maps or Notch block scenes)
-rs.sceneName = "Level_Night"
+layer.findSequence("sceneName").sequence.setStringAtT(layer.tStart, "Level_Night")
 
 # Trigger mode for custom events: 0=On keyframe, 1=On reset, 2=On change
-rs.customEventTriggerMode = 2
+layer.findSequence("customEventTriggerMode").sequence.setFloat(layer.tStart, 2)
 ```
 
 ## Exposed Parameters (Remote Control)

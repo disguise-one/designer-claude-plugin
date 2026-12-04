@@ -1,202 +1,202 @@
 {
-  "d3_commit": "68e2e142aa4a1f3622665fe9e0967df6834a42cc",
+  "d3_commit": "08c8e2fddc3955a63ca940670bde99bdb01e503f",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "18cd525ee3015bad120d927765464cfcb199fa77316c2013ae302ee7b6ae2193",
-      "size": 18548
+      "sha256": "15df2b4e5a0688b00ccd65fdce684f2a048d56caccc6d0f4767e425e992117de",
+      "size": 21732
     },
     {
       "path": "references/apis.md",
-      "sha256": "527321c5dde210ae6df160458d7054ea325a849b49736c75bd41edb6cda004f9",
-      "size": 4531
+      "sha256": "2d54af0c439a351584f2da48a92a9a9885a1ab6da280c4d10e12dd2bcdada129",
+      "size": 4432
     },
     {
       "path": "references/audio.md",
-      "sha256": "277f596c3f4f2122e9d646ff4af88fe1336a67d8b6af98ca7c6dba979658edb5",
-      "size": 4667
+      "sha256": "b1bf35b34f72b9ddf41581c598c52811110f2a8f849ff8305e237578b40193b0",
+      "size": 4576
     },
     {
       "path": "references/blender-meshes.md",
-      "sha256": "6b779eab65cf601e6b07332180b20aed5fc6f14f99c80298632134574fc3a698",
-      "size": 6311
+      "sha256": "8e8845f12cd0b0bbe0ad1c89343f474849652fe15e8d7fe004010a69d7ac006b",
+      "size": 6222
     },
     {
       "path": "references/colour.md",
-      "sha256": "ade478da8f786125debc7d9d53f80fee8aec9164e472a127af0483d38e5842aa",
-      "size": 8303
+      "sha256": "550e383aec4103246d9be68582b34b0a3afe900b97e3f2da2d90f7de3a351cb1",
+      "size": 8812
     },
     {
       "path": "references/content-media.md",
-      "sha256": "fdd58b5c4ce59c507593e8ec21a4f332576743fafa6e5f2a14721406ae7c018d",
-      "size": 8041
+      "sha256": "d97d210f764b93b2c80f847444128787e70c1a4faaf6a6b03281a52e1cdd7a23",
+      "size": 7897
     },
     {
       "path": "references/d3manager.md",
-      "sha256": "6781ea9a4d0083cc991baa61b2597df70a509026f0543c6dc584f298cca078e3",
-      "size": 9972
+      "sha256": "87b97917c7b28c120123958ce6ad44667eb4fafb02df0d06bf2f10655c23aa5b",
+      "size": 9965
     },
     {
       "path": "references/devices-control.md",
-      "sha256": "8615eb6df8015b4d014d9cd3ad08e56cd881f10b3997bb25714214224c36fbbb",
-      "size": 9757
+      "sha256": "1ca073ffc2e73d0854fb4c8db7c53bf7cdf3f7ac514327918566ddaadfd296da",
+      "size": 9589
     },
     {
       "path": "references/expressions.md",
-      "sha256": "3de75f3fadb828d5f26bd6fe0b2a1a09c684f8c390b76541b3006bb0f254a2d5",
-      "size": 6981
+      "sha256": "18a6b8d3df9b86bff1c10542815eda330a20d451fa6211e6851fbbfb367e9220",
+      "size": 6832
     },
     {
       "path": "references/feeds-outputs.md",
-      "sha256": "620b7d1f1046e290aeb2e9f1e0d2104d09d041254d457bcd8ec4aee3b74be026",
-      "size": 6209
+      "sha256": "b40619d0b1beaa153783d629421612892a1fe1b327a76443acf5bef4ca9bf244",
+      "size": 6085
     },
     {
       "path": "references/genlock.md",
-      "sha256": "e33c18b8f72e9aaa1f0352f4ae77009af335f234c6a05cbdc1052dc8d1074318",
-      "size": 3781
+      "sha256": "42b7da60e94e914af82f77e261c5467f69245ce555aef08f401a716df4a918cb",
+      "size": 4211
     },
     {
       "path": "references/getting-started.md",
-      "sha256": "8dddd630e8eae1c70ec8716850259530f09847a5eeba7f812e87d6d26f436b8c",
-      "size": 8228
+      "sha256": "9dfec3cd6fca3b8c68c2df49d879fd9b9211aef524f838a852c19d1cc7e044e2",
+      "size": 8102
     },
     {
       "path": "references/gui-editor.md",
-      "sha256": "52be5d1cc4d0c2f7bcf598c0a613053caffe87b769aaaf6238196803868f5d74",
-      "size": 5498
+      "sha256": "33ff1fb3e3bdf5871cb89c5db46bae802073fc9eecc5b068cc2d6122c8b31999",
+      "size": 5389
     },
     {
       "path": "references/layers-modules.md",
-      "sha256": "c2ae1b3e0c15f4698494305354832b5c87076bf0789fb0d0ffd3db805f8594a6",
-      "size": 19351
+      "sha256": "e76a775c759806831b8d0a13317ac91b5b719be93260958067fd1812086c09e9",
+      "size": 19842
     },
     {
       "path": "references/lighting-rendering.md",
-      "sha256": "a225217a3522ebb3ef15cde977e2055bf29b2c55498af03c15c5e83735f0fe91",
-      "size": 6706
+      "sha256": "359e1231b40d63bd71ce3c800bac836761179cd1060d29409ceb957059a83a01",
+      "size": 6601
     },
     {
       "path": "references/mcp-capabilities.md",
-      "sha256": "e856a1ac0b1073a3900196d0c48dadc040fe00cae3d315d811710f95d8a4ea5a",
-      "size": 8463
+      "sha256": "0303f4f19ce6359b9778e49cb1b1b94d37c25735f9b41619dc8eedf82aad49dd",
+      "size": 8498
     },
     {
       "path": "references/networking.md",
-      "sha256": "887a68c422b3d67ce0b95dfefdd86236314f7312434cb84ce4f9b8d5d0391128",
-      "size": 6143
+      "sha256": "40a85b6f653c0869182991980e5d8b6b17ccbe7dba090d8b267f48b437c7354a",
+      "size": 6010
     },
     {
       "path": "references/plugins.md",
-      "sha256": "8af3e006bcf1d92f0fda45dad7e130b62cae2bf8df89b99c4b93bd5fbbbfd1fb",
-      "size": 8262
+      "sha256": "9a502ab64cfc2a2aaa971b26a365a0beadcb32fd4f15ca1eed03d247fca72872",
+      "size": 8326
     },
     {
       "path": "references/renderstream.md",
-      "sha256": "bf4642a64ba9b4ae80eb53360968bea2e539692c57303f9aca74f3912c526719",
-      "size": 7100
+      "sha256": "36f876f5af49b8a6ec9b975454123c4fc3ceaeb034d18d6f111daeb3e2f02bf7",
+      "size": 7140
     },
     {
       "path": "references/resources.md",
-      "sha256": "ae46d12c05dc26cf5096d1fc5697816c3b280ad510cff0f36b0fff66477639c8",
-      "size": 7173
+      "sha256": "004bc975aa7f71fc2e1fcfad4ba2ae676f1e56f4c53f8bda2dc3b7082af06cda",
+      "size": 7032
     },
     {
       "path": "references/stage-projection.md",
-      "sha256": "abd8161ac236595752b6600ea8e623db554afc170b1fc83f209edd6bec5807b9",
-      "size": 28577
+      "sha256": "1759cad88159fb3771eea987fcbc310af25aae180fad38691590baf1b76087cd",
+      "size": 28181
     },
     {
       "path": "references/subsystems.md",
-      "sha256": "203a8b5b80e294d63594a921c7d757168c4c3cc2cdbf1f226792ce218003fd47",
-      "size": 5272
+      "sha256": "f33e77201700991fb9d72569dfc394e19695faf18a78f6751b3f7f6159857dd9",
+      "size": 5098
     },
     {
       "path": "references/timeline.md",
-      "sha256": "983274506592817009a2d8c2b8fd539fe1c42d35f2f13453b9ce6b28b42ab341",
-      "size": 12426
+      "sha256": "c1b5a67c1eca362ac0f6b0423650c6e389d8025decbb6e8b03947542da7e0c7a",
+      "size": 12586
     },
     {
       "path": "references/tracking.md",
-      "sha256": "59490251cf04949e56c176bda70caaad550f16554367ad47e3e9bca546b40448",
-      "size": 8911
+      "sha256": "d944e3facc919b7910594073a834743a4f56a9edae6c96007d8b936cffe6adb5",
+      "size": 8757
     },
     {
       "path": "references/video-input.md",
-      "sha256": "58093f96a169e6a9f1be907ad87fb80a87b20beed5cff1c5af75ed2aa255b5e3",
-      "size": 8839
+      "sha256": "752724a8771109686afb2b46a5edf9c0f4c5cb3261c1a1c63acb0a65931b8ec1",
+      "size": 8673
     },
     {
       "path": "references/visual-verification.md",
-      "sha256": "3f5477fcd80633f03be804dcb3cb6dfdcdbeea575ae6e76c06edd162e8ddfc22",
-      "size": 6224
+      "sha256": "1ed81d62ef7a244e333dac2d34db96d2ad59b834dd229eaa9ec776efdebebda4",
+      "size": 6148
     },
     {
       "path": "references/workflows-general.md",
-      "sha256": "c38a974f1c3b86e677b77d4a00c6d2ad23b09e0ceeecac1098e27e705d2d4fd0",
-      "size": 8014
+      "sha256": "718c12ee300e8b0835ff340adff6a38a847f4c67558b5906105f89269207e1bf",
+      "size": 8158
     },
     {
       "path": "references/workflows-vp.md",
-      "sha256": "1b2e32d24da9fd356681b41d0db90d3e875cf6695ebb0cf896b03c1baea0d7d0",
-      "size": 6463
+      "sha256": "23f05858295c7e6da43fade840934851efbbee6ddf7dd5842c9484a1d651f0fc",
+      "size": 6335
     },
     {
       "path": "scripts/config.example.json",
-      "sha256": "094cd0df8db8c86a417801fa3e1db96660c5f008232bcd18cbee7a5dc1fea72c",
-      "size": 241
+      "sha256": "b9d66d8526ff7f32682e08d5de776ceb71c52be8c2264c86ff803ca5132bdc88",
+      "size": 229
     },
     {
       "path": "scripts/d3-capture-frame.ps1",
-      "sha256": "8006f0fe03b86a7dfb49457eafd2baf59fc0f9ba80750f96cfefe20e00051eae",
-      "size": 2596
+      "sha256": "bb7109a52f9d09e03540dea1339177affe774443185d6b73556daa7bfa991a60",
+      "size": 2526
     },
     {
       "path": "scripts/d3-capture-lineup.ps1",
-      "sha256": "9e2f4b1ac45d93301792aa978abf4ff6f6dc265bcdef98c132e3f6120cc4e294",
-      "size": 7747
+      "sha256": "f0a4bff536b9e7a10a87c4b344deabaf387401cf324d37b33047544f59a2e5bd",
+      "size": 7523
     },
     {
       "path": "scripts/d3-common.ps1",
-      "sha256": "42ba0fda55b5f062cb87deb9e3363083ad9b7b273f69374e212ac033b635b5c9",
-      "size": 9606
+      "sha256": "2dacb2d06cbdfc389691417e5b39cc5460310dc8b348bf495d03ff66e80452d4",
+      "size": 9347
     },
     {
       "path": "scripts/d3-designer.ps1",
-      "sha256": "e2597f9c16079c679d263c15a0c1e62215c2833183cf6df990e166c999551537",
-      "size": 11817
+      "sha256": "c286733c14430b14aaf5af0e8f75e24e71fcaf7a3bb0eb7dbe103c71c20a0c99",
+      "size": 6593
     },
     {
       "path": "scripts/d3-pyi-lookup.py",
-      "sha256": "c47fd79f78fab9b3cdca743cd78c63588f3f1eae692ab87e4fa2676277ab9244",
-      "size": 20554
+      "sha256": "a48b752c8bd4eb37ac2839e8bf9bd5fa29bb6174b8e0a5aec6b97a36371979d9",
+      "size": 17881
     },
     {
       "path": "scripts/d3-python-common.ps1",
-      "sha256": "f8fbdc03a21514dea59d5be604edeeba17af3a941a8b635a8a2537d9f965e701",
-      "size": 2937
+      "sha256": "09fcedc07bb51345d6390b335850164ed9f69904aada7abcd96cf1af018501bb",
+      "size": 2858
     },
     {
       "path": "scripts/d3-ref.py",
-      "sha256": "6846bdcd2548e7e895327f965e497b77788154f9fc762f046770aa132cb0a11c",
-      "size": 6185
+      "sha256": "7d626b4a0ff3cdf3a05bb58213ca79118bceab5456897941354aba8ec3217ff4",
+      "size": 5787
     },
     {
       "path": "scripts/d3-service.ps1",
-      "sha256": "fb7354176595ddde6cd6ca56500b4235d98ae986b6659c949387ec22135a089d",
-      "size": 6640
+      "sha256": "337c230f0c7cd5aa9e75cfa2438943247971c815b79758d163a0255745fefd59",
+      "size": 6473
     },
     {
       "path": "scripts/fetch_d3_pyi.py",
-      "sha256": "61dd85da5f8ebbfd1a2e130751a2647756fc20a33e33fd708995a812167fe362",
-      "size": 1680
+      "sha256": "b157cfed8b664ab91559405494276759eba9551cd76ea0c1c9e48998b33e83ae",
+      "size": 3574
     },
     {
       "path": "scripts/mcp_helpers.py",
-      "sha256": "c47a41d98656a33e2e06325faa1bdecf5b6ff092d4c8e801464fb23d55cad4b5",
-      "size": 14933
+      "sha256": "b9a60bffec47eb6b0916f69a0d12ec13cbb5ae4b0323a03679b9db344b4f1cc1",
+      "size": 14517
     }
   ],
   "skill": "d3-designer",
-  "skill_md_d3_sha256": "450c039b14f18044683e317896de28a1f5a67ea516bc297a9a11bf8e8bf4e193"
+  "skill_md_d3_sha256": "f7f8ff1f742d2f19faf28fb1a7250a72da8d3e669a8ff76cf5bf8aa84f8e08eb"
 }

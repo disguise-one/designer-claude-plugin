@@ -14,7 +14,7 @@ Use this as a routing table from friendly d3 media-server requests to the d3serv
 - Health/notifications: `status_list_health`, `status_list_notifications`.
 - GUI mode: `status_set_gui_mode`.
 - Looks: `looks_list`.
-- Project lifecycle: `service_project_start_local`, `service_project_quit_local`, `service_project_restart_local`, `service_project_force_quit_local`.
+- Project lifecycle: `service_project_create_local`, `service_project_start_local`, `service_project_quit_local`, `service_project_restart_local`, `service_project_force_quit_local`.
 - Diagnostics and machine info: `service_system_detect`, `service_system_get_os_info`, `service_system_create_system_diagnostics`, `service_system_create_project_diagnostics`.
 - Hardware/system: `service_system_get_network_adapters`, `service_system_get_vfcs`, `service_system_get_gpu_outputs`, `service_system_post_boot_running`.
 - Remote config/network: `service_remote_config_hostname`, `service_remote_config_get_this_machine`, `service_remote_config_get_available_machines`, `service_remote_config_adapter_list`, `service_remote_config_get_adapter`, `service_remote_config_get_default_adapter`, `service_remote_config_set_default_adapter`, `service_remote_config_dhcp_enabled`, `service_remote_config_static_ip`.
@@ -66,5 +66,5 @@ Use this as a routing table from friendly d3 media-server requests to the d3serv
 ## Internal and Advanced
 
 - Telemetry: `internal_telemetry_trace_telemetry_event`, `internal_telemetry_feedback_telemetry_event`.
-- NMOS: `internal_nmos_update_connection_sender`, `internal_nmos_set_receivers_sender_sdp`.
+- NMOS: `internal_nmos_update_connection_sender`, `internal_nmos_set_receivers_sender_sdp`, `internal_nmos_notify_node_ready`, `internal_nmos_notify_node_registry`.
 - OS imaging/reimage/deployment: `service_system_add_os_image`, `service_system_reimage_server`, `service_system_set_deployment_share`.
