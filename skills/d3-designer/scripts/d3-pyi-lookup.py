@@ -3,15 +3,9 @@
 Parses d3.pyi using the ast module and resolves inheritance chains to give
 a flat view of all properties and methods available on a class.
 
-Stub source, in this order:
-    1. --stub PATH, or the D3_PYI_PATH environment variable: a d3.pyi file
-       that you give. Use this for a stub that matches your build.
-    2. The public stub from developer.disguise.one. The script downloads it to
-       a cache folder and refreshes it when it is older than 1 day. The public
-       stub can be older than your build.
-The cache folder is "d3-designer-skill" in the local application data folder
-(LOCALAPPDATA), or in ~/.cache when LOCALAPPDATA is not set.
-Set D3_PYI_CACHE_DIR to use a different cache folder.
+The stub is the d3.pyi file in the skill folder. The Designer installer puts it
+there, so it matches the installed Designer. If the folder has none, run
+fetch_d3_pyi.py. It reads the stub from a running d3service.
 
 Usage:
     python d3-pyi-lookup.py ClassName
@@ -19,17 +13,13 @@ Usage:
     python d3-pyi-lookup.py --no-inherited ClassName
     python d3-pyi-lookup.py --doc ClassName.methodName
     python d3-pyi-lookup.py --search <keyword>
-    python d3-pyi-lookup.py --stub PATH ClassName
     python d3-pyi-lookup.py --help
 """
 
 import ast
 import io
 import os
-import socket
 import sys
-import time
-import urllib.request
 
 # Ensure UTF-8 output on Windows (avoid cp1252 UnicodeEncodeError)
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
@@ -37,59 +27,28 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 from collections import Counter, OrderedDict
 
-D3_PYI_URL = "https://developer.disguise.one/assets/d3.pyi"
-MAX_AGE_SECONDS = 86400  # 1 day
+# The skill folder is the folder above this scripts folder.
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def default_cache_dir():
-    """Folder for the downloaded stub. It is always writable by the user."""
-    override = os.environ.get("D3_PYI_CACHE_DIR")
-    if override:
-        return override
-    base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "d3-designer-skill")
-
-
-CACHE_DIR = default_cache_dir()
-CACHE_FILE = os.path.join(CACHE_DIR, "d3.pyi")
+STUB_FILE = os.path.join(SKILL_DIR, "d3.pyi")
 
 # Classes whose members are omitted with --no-inherited.
 # These base properties are documented in SKILL.md Core Workflow.
 WELL_KNOWN_BASES = {"Resource", "Module"}
 
 
-def ensure_stub(stub_path=None):
-    """Return the path of a d3.pyi file.
-
-    Use the given stub (or D3_PYI_PATH) when set. Otherwise download the public
-    stub if it is missing or older than MAX_AGE_SECONDS.
-    """
-    stub_path = stub_path or os.environ.get("D3_PYI_PATH")
-    if stub_path:
-        if not os.path.isfile(stub_path):
-            print(f"Error: stub file not found: {stub_path}", file=sys.stderr)
-            sys.exit(1)
-        return stub_path
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    need_download = True
-    if os.path.exists(CACHE_FILE):
-        age = time.time() - os.path.getmtime(CACHE_FILE)
-        if age < MAX_AGE_SECONDS:
-            need_download = False
-    if need_download:
-        print("Downloading the public d3.pyi (it can be older than your build)...", file=sys.stderr)
-        # Force IPv4: disguise.one publishes AAAA records that time out on
-        # networks without IPv6, causing urllib to hang for ~42s.
-        _orig_getaddrinfo = socket.getaddrinfo
-        socket.getaddrinfo = lambda *args, **kwargs: _orig_getaddrinfo(
-            args[0], args[1], socket.AF_INET, *args[3:], **kwargs
-        )
-        try:
-            urllib.request.urlretrieve(D3_PYI_URL, CACHE_FILE)
-        finally:
-            socket.getaddrinfo = _orig_getaddrinfo
-        print("Done.", file=sys.stderr)
-    return CACHE_FILE
+def ensure_stub():
+    """Return the path of the d3.pyi file in the skill folder. Stop with an error when there is none."""
+    if os.path.isfile(STUB_FILE):
+        return STUB_FILE
+    print(
+        "Error: no d3.pyi stub found.\n"
+        "The Designer installer puts d3.pyi in the skill folder. This copy of the skill has none.\n"
+        "Run fetch_d3_pyi.py to read the stub from a running d3service.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 
 def parse_stub(path):
@@ -510,7 +469,6 @@ def main():
         print("  python d3-pyi-lookup.py --no-inherited ClassName")
         print("  python d3-pyi-lookup.py --doc ClassName.methodName")
         print("  python d3-pyi-lookup.py --search <keyword>")
-        print("  python d3-pyi-lookup.py --stub PATH ClassName")
         print("  python d3-pyi-lookup.py --help")
         sys.exit(1)
 
@@ -519,18 +477,7 @@ def main():
         print(__doc__)
         sys.exit(0)
 
-    # Parse flags
-    stub_path = None
-    if "--stub" in args:
-        idx = args.index("--stub")
-        if idx + 1 >= len(args):
-            print("Usage: python d3-pyi-lookup.py --stub PATH ...", file=sys.stderr)
-            sys.exit(1)
-        stub_path = args[idx + 1]
-        args = args[:idx] + args[idx + 2:]
-
-    pyi_path = ensure_stub(stub_path)
-    classes = parse_stub(pyi_path)
+    classes = parse_stub(ensure_stub())
 
     no_inherited = False
     if "--no-inherited" in args:

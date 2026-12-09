@@ -7,8 +7,8 @@ Track switching (changing which track a transport drives) requires the REST API,
 ## Key Classes
 - `Track` (`SuperTrack` > `Resource`) -- Timeline track with layers, cues, sections. Props: `cues`, `layers`, `bpm`, `lengthInBeats`, `lengthInSec`.
 - `Layer` (`SuperLayer` > `Resource`) -- Content block on a track. Props: `name`, `tStart`, `tEnd`, `tLength`, `fields`, `moduleType`, `render`.
-- `Cue` (`Resource`) -- Marker in `track.cues` TimeSequence. Props: `section`, `note`, `sectionTransition`. Methods: `isSection()`, `getTags()`, `getNote()`, `setNote()`, `hasNote()`.
-- `Tag` -- Cue tag value. Props: `text` (str), `type` (int). Constants: `Tag.CUE=1`, `Tag.TC=0`, `Tag.MIDI=2`. Cannot be constructed in Python; read via `cue.getTags()` or `cue.getTag(tagType)`.
+- `Cue` (`Resource`) -- Marker in `track.cues` TimeSequence. Props: `section`, `note`, `sectionTransition`. Methods: `isSection()`, `getTags()`, `getTag()`, `setTag()`, `getNote()`, `setNote()`, `hasNote()`.
+- `Tag` -- Cue tag value. Props: `text` (str), `type` (`TagType`: `TagType.TC`, `TagType.CUE`, `TagType.MIDI`). Build with `Tag(TagType.TC, "01:02:03:04")` and set with `cue.setTag(tag)`; read via `cue.getTags()` or `cue.getTag(TagType.TC)`.
 - `Note` (`Resource`) -- Annotation resource. Props: `text`, `seen`, `modified`. Methods: `markSeen()`.
 - `PlayMode` -- Playhead state. `state` (int): 0=Play, 1=PlaySection, 2=LoopSection, 3=Stop, 4=HoldSection, 5=HoldEnd.
 - `TransportManager` (`SuperTransportManager` > `Resource`) -- Playback control hub. Props: `track`, `player`, `setList`, `brightness`, `volume`, `engaged`.
@@ -94,12 +94,16 @@ for i in range(cues.n()):
     cue  = cues.getV(i)                     # Cue object
     if cue.isSection():
         print("Section at beat %s" % beat)
-    for tag in cue.getTags():               # List[Tag] -- read-only
+    for tag in cue.getTags():               # List[Tag]: the tags the cue holds, at most one per TagType
         print("  tag type=%d text=%s" % (tag.type, tag.text))
 
 # Read tag by type (returns Tag or None)
 cue = track.cueAtBeat(0.0)
-tag = cue.getTag(Tag.CUE)                   # Tag.CUE=1, Tag.TC=0, Tag.MIDI=2
+tag = cue.getTag(TagType.CUE)               # TagType.TC=0, TagType.CUE=1, TagType.MIDI=2
+
+# Timecode tag on a new section (a cue holds one tag of each type; setTag replaces it)
+track.splitSectionAtBeat(240.0, TrackTransitionInfo())
+track.cueAtBeat(240.0).setTag(Tag(TagType.TC, "01:02:03:04"))
 
 # Notes on cues
 cue.setNote("Intro starts here")
@@ -142,7 +146,8 @@ track.groupLayers([layer1, layer2], "MyGroup", False)
 # findLayerByName does not find GroupLayers; iterate track.layers instead
 group = [l for l in track.layers if isinstance(l, GroupLayer)][0]
 track.ungroupLayer(group)
-track.makeArrow(src_layer, dst_layer)
+ph = guisystem.currentTransportManager.player.playHead   # arrows join modules: see layers-modules.md
+track.makeArrow(ph.getModuleForLayer(src_layer), ph.getModuleForLayer(dst_layer))
 ```
 
 ## Layer Field Sequences (Keyframes)
@@ -195,7 +200,7 @@ tm.statusString                              # current TC status string
 
 ## Gotchas
 - `TimeSequence` is **not iterable** -- use `for i in range(seq.n()): seq.getT(i), seq.getV(i)`.
-- `PlayMode` / `CueMode` have no named Python constants -- construct as `PlayMode(int_value)`. `CueMode` is not in d3.pyi; pass int (typically 0).
+- `PlayMode` / `CueMode` have no named Python constants -- construct as `PlayMode(int_value)`. `CueMode` is not in d3.pyi; give it an integer value (typically 0).
 - `makeJumpToTime` takes **seconds**, `makeJumpToBeat` takes **beats** -- the timeline is beat-native.
 - Keyframe `t` values are **track-global beats**, not layer-local offsets.
 - `track.layers` returns `List[SuperLayer]` -- use `findLayerByName()` to get a `Layer` with `fields`/`findSequence`.
@@ -204,7 +209,6 @@ tm.statusString                              # current TC status string
 - Layer z-order: index 0 = top (renders on top). `addNewLayer` inserts at 0. Use `moveLayerToIndex(layer, track.nLayers()-1)` for background layers.
 - `track.description` is the human-readable name; there is no `track.name`.
 - `tc_adjust` lives on `Track`, not on `TransportManager`.
-- `Tag` values cannot be constructed in Python -- read them via `cue.getTags()` or `cue.getTag(tagType)`.
 - `addNewLayer(moduleType, tStart, length, name)` — the third argument is **duration** (not end beat). Use `VariableVideoModule` for video (not `VideoModule`, which is deprecated).
 - `findLayerByName` does not find `GroupLayer` instances -- iterate `track.layers` and check `isinstance(l, GroupLayer)`.
 - **TransportCommand source must be `state`** -- other sources (Track, etc.) cause "unrecognised source" errors.

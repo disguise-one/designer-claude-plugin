@@ -3,7 +3,7 @@
 ## Key Classes
 - `OscDevice` (`Device` > `Resource`) -- OSC network endpoint. Props: `sendTargets` (List[`OscSendTarget`]), `receivePort`, `ipFromFilter`, `supportsSendingMessageBundles`. Methods: `addSendTarget(label, address, port, enabled)`, `removeSendTarget(index)`, `clearSendTargets()`, `send()`, `start()`, `stop()`.
 - `OscCommand` (`Resource`) -- OSC address + arguments definition. Props: `address` (str), `arguments` (List[OscArgument]).
-- `OscControlModule` (`Module` > `Resource`) -- Layer module that fires OSC commands on keyframes. Props: `osc_device`, `command`, `variable_1..4`, `auto_resend`.
+- `OscControlModule` (`Module` > `Resource`) -- Layer module that fires OSC commands on keyframes. Sequences: `osc device`, `command`, `variable 1`..`variable 4`, `auto resend`.
 - `SockPuppetSystem` (`Subsystem`) -- Sockpuppet subsystem. Static: `repatchAllLayers(className, personality)`, `deletePatch(patch)`. Props: `registry`.
 - `HTTPSockpuppetSystem` (`Subsystem`) -- HTTP Sockpuppet subsystem (enables inbound HTTP layer control).
 - `SockpuppetPersonality` (`Resource`) -- Named mapping of layer fields to DMX/OSC/HTTP control slots. Props: `className`, `nProperties`, `properties`. Methods: `addProperty(fieldName, displayName, group)`, `findProperty(fieldName)`, `reset()`.
@@ -24,12 +24,12 @@ reg = sp.registry                                    # SockpuppetPersonalityRegi
 all_p = resourceManager.allResources(SockpuppetPersonality)
 pers  = resourceManager.load("objects/sockpuppetpersonality/myrig.apx", SockpuppetPersonality)
 
-# Access module from a layer
-track = guisystem.track
-if track.layers:
-    layer = track.layers[0]
-    module = layer.module                          # OscControlModule, HttpControlModule, etc.
-    patch  = module.getPersonality()               # runtime: ControlPatch or None
+# The module of a layer on the playing track (see layers-modules.md)
+tm = guisystem.currentTransportManager
+if tm.track.layers:
+    layer = tm.track.layers[0]
+    module = tm.player.playHead.getModuleForLayer(layer)   # OscControlModule, HttpControlModule, etc.
+    patch  = module.getPersonality()                         # runtime: ControlPatch or None
 ```
 
 ## OSC Device Configuration
@@ -52,15 +52,14 @@ dev = resourceManager.loadOrCreate("objects/oscdevice/my osc.apx", OscDevice)
 cmd = resourceManager.loadOrCreate("objects/osccommand/show go.apx", OscCommand)
 cmd.address = "/show/go"
 
-# Assign to module (requires existing layer with OscControlModule)
+# Assign on the layer's sequences (requires existing layer with OscControlModule)
 track = guisystem.track
 layer = track.layers[0]  # or find/create a layer with OscControlModule
-module = layer.module
 
-module.osc_device  = dev
-module.command     = cmd
-module.variable_1  = 1.0
-module.auto_resend = 0   # 0=On command keyframe, 1=Whenever variable changes
+layer.findSequence("osc device").sequence.setResource(layer.tStart, dev)
+layer.findSequence("command").sequence.setResource(layer.tStart, cmd)
+layer.findSequence("variable 1").sequence.setFloat(layer.tStart, 1.0)
+layer.findSequence("auto resend").sequence.setFloat(layer.tStart, 0)   # 0=On command keyframe, 1=Whenever variable changes
 ```
 
 ## Sockpuppet Personality (Define Controllable Fields)

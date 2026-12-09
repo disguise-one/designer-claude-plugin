@@ -82,11 +82,10 @@ if luts:
 track = guisystem.track
 if track and track.layers:
     layer = track.layers[0]
-    lut_mod = layer.module
     if luts:
-        lut_mod.lutfile            = luts[0]
-        lut_mod.lutLumaIntensity   = 1.0   # 0-1
-        lut_mod.lutChromaIntensity = 1.0   # 0-1
+        layer.findSequence("lutfile").sequence.setResource(layer.tStart, luts[0])
+        layer.findSequence("lutLumaIntensity").sequence.setFloat(layer.tStart, 1.0)    # 0-1
+        layer.findSequence("lutChromaIntensity").sequence.setFloat(layer.tStart, 1.0)  # 0-1
 ```
 
 ## CDL (ASC Color Decision List)
@@ -140,13 +139,21 @@ v    = c.toVec()                     # returns Vec (r, g, b, a)
 
 ## Module Tint & OCIO Input
 ```python
-# All Module subclasses (VariableVideoModule, LutModule, ColourModule, etc.) have:
+# Content modules (VariableVideoModule, LutModule, ColourModule, etc.) have these sequences.
+# Control modules (OscControlModule, TransportControlModule, etc.) have no "brightness": findSequence returns None.
+# A layer takes its colour from "palette" at ("xCol", "yCol"); the "tint.*" sequences apply only to a layer
+# with a Sockpuppet control patch.
 track = guisystem.track
 if track and track.layers:
-    mod = track.layers[0].module
-    mod.tint       = Colour(1.0, 0.8, 0.8, 1.0)  # tint applied on top
-    mod.brightness = 1.0                          # 0=transparent, 1=normal
-    # mod.ocioInputSpace: OcioColourSpace (read-only) — OCIO input colour space
+    layer = track.layers[0]
+    layer.findSequence("xCol").sequence.setFloat(layer.tStart, 0.5)       # 0=left, 1=right of the palette
+    layer.findSequence("yCol").sequence.setFloat(layer.tStart, 0.5)       # 0=top, 1=bottom
+    layer.findSequence("brightness").sequence.setFloat(layer.tStart, 1.0)  # 0=transparent, 1=normal
+
+# ocioInputSpace: OcioColourSpace (read-only), on the module (see layers-modules.md)
+tm = guisystem.currentTransportManager
+if tm.track and tm.track.layers:
+    space = tm.player.playHead.getModuleForLayer(tm.track.layers[0]).ocioInputSpace
 ```
 
 ## Gotchas
