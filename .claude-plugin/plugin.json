@@ -1,7 +1,7 @@
 {
   "name": "disguise-designer",
   "displayName": "disguise Designer",
-  "version": "34.4.0",
+  "version": "34.4.1",
   "description": "Control and automate disguise Designer projects from Claude Code with the d3-designer skill and the Designer MCP server.",
   "author": { "name": "disguise" },
   "homepage": "https://www.disguise.one",
